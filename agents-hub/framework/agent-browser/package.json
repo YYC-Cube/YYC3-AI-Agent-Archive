@@ -46,5 +46,12 @@
   "homepage": "https://github.com/vercel-labs/agent-browser#readme",
   "devDependencies": {
     "@changesets/cli": "^2.29.8"
+  },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn": ">=7.1.1",
+      "semver@>=6.0.0 <6.3.2": ">=6.3.2",
+      "semver@>=7.0.0 <7.8.6": ">=7.8.6"
+    }
   }
 }
