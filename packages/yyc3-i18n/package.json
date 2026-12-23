@@ -114,7 +114,7 @@
     "typescript": "5.9.3",
     "typescript-eslint": "^8.70.1",
     "vite": "^8.3.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.11"
   },
   "publishConfig": {
     "access": "public",
