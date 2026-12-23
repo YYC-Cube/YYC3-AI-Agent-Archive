@@ -37,7 +37,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^1.18.0
-        version: 1.19.17(hono@4.13.9)
+        version: 1.19.17(hono@4.13.26)
       '@yyc3/store':
         specifier: workspace:^
         version: link:../store
@@ -45,8 +45,8 @@ importers:
         specifier: ^5.0.0
         version: 5.0.4
       hono:
-        specifier: ^4.13.9
-        version: 4.13.9
+        specifier: ^4.13.26
+        version: 4.13.26
     devDependencies:
       '@types/node':
         specifier: ^26.6.4
@@ -96,7 +96,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^1.18.0
-        version: 1.19.17(hono@4.13.9)
+        version: 1.19.17(hono@4.13.26)
       '@yyc3/skill-registry':
         specifier: workspace:^
         version: link:../skill-registry
@@ -104,8 +104,8 @@ importers:
         specifier: ^5.0.0
         version: 5.0.4
       hono:
-        specifier: ^4.13.9
-        version: 4.13.9
+        specifier: ^4.13.26
+        version: 4.13.26
     devDependencies:
       '@types/node':
         specifier: ^26.6.4
@@ -225,15 +225,15 @@ importers:
         specifier: workspace:^
         version: link:../skill-registry
       hono:
-        specifier: ^4.13.9
-        version: 4.13.9
+        specifier: ^4.13.26
+        version: 4.13.26
       zod:
         specifier: ^4.6.5
         version: 4.6.5
     optionalDependencies:
       '@hono/node-server':
         specifier: ^1.18.0
-        version: 1.19.17(hono@4.13.9)
+        version: 1.19.17(hono@4.13.26)
       ioredis:
         specifier: ^5.4.1
         version: 5.11.1
@@ -2972,8 +2972,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hono@4.13.9:
-    resolution: {integrity: sha512-7dMkQmZoC4E6F7AtaQSPhlWAdnBti+j7rreMZl8QB4jFiEhP9TWbGWUMi8WYzBCgmgulxuvLQupKqo+Co6Omyg==}
+  hono@4.13.26:
+    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
     engines: {node: '>=16.9.0'}
 
   hookified@1.15.1:
@@ -4926,9 +4926,9 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@hono/node-server@1.19.17(hono@4.13.9)':
+  '@hono/node-server@1.19.17(hono@4.13.26)':
     dependencies:
-      hono: 4.13.9
+      hono: 4.13.26
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -6937,7 +6937,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hono@4.13.9: {}
+  hono@4.13.26: {}
 
   hookified@1.15.1: {}
 
