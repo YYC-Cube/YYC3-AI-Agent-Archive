@@ -9,5 +9,11 @@
   "dependencies": {
     "@vercel/sandbox": "^1.8.0",
     "tsx": "^4.19.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "undici": ">=7.30.1",
+      "zod": "^4.6.6"
+    }
   }
 }

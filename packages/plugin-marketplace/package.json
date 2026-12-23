@@ -23,17 +23,17 @@
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\""
   },
   "dependencies": {
-    "eventemitter3": "^5.0.0",
+    "eventemitter3": "^5.0.4",
     "semver": "^7.8.6"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "@types/semver": "^7.0.0",
+    "@types/node": "^26.6.12",
+    "@types/semver": "^7.8.0",
     "@vitest/coverage-v8": "^4.1.12",
     "@yyc3/store": "workspace:^",
     "tsup": "8.4.0",
     "typescript": "5.9.3",
-    "typescript-eslint": "^8.71.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^4.1.12"
   },
   "repository": {
