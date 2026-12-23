@@ -15,6 +15,7 @@ overrides:
   semver@>=6.0.0 <6.3.2: '>=6.3.2'
   semver@>=7.0.0 <7.8.6: '>=7.8.6'
   brace-expansion: ^2.1.7
+  undici: ~6.29.1
 
 importers:
 
@@ -1468,8 +1469,8 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
-  undici@6.21.1:
-    resolution: {integrity: sha512-q/1rj5D0/zayJB2FraXdaWxbhWiNKDvu8naDT2dl1yTlvJp4BLtOcp2a5BvgGNQpYYJzau7tf1WgKv3b+7mqpQ==}
+  undici@6.29.2:
+    resolution: {integrity: sha512-C+UmjyhIX6k9Mtr3VtxoPU6FmxV44MSEX/y/TSJG67OkAAYdrCUyBf9V9WGGejinKm/x3vj9CYCTmF5NV0cq2w==}
     engines: {node: '>=18.17'}
 
   universal-user-agent@6.0.1:
@@ -2098,7 +2099,7 @@ snapshots:
       regenerator-runtime: 0.13.11
       require-from-string: 2.0.2
       supports-hyperlinks: 4.6.0
-      undici: 6.21.1
+      undici: 6.29.2
     transitivePeerDependencies:
       - supports-color
 
@@ -2847,7 +2848,7 @@ snapshots:
 
   typescript@5.5.4: {}
 
-  undici@6.21.1: {}
+  undici@6.29.2: {}
 
   universal-user-agent@6.0.1: {}
 
