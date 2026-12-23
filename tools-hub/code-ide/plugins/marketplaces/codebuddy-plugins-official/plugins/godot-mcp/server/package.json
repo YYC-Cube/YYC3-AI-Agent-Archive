@@ -28,7 +28,7 @@
   "dependencies": {
     "fastmcp": "^4.16.4",
     "websocket": "^1.0.35",
-    "ws": "^8.21.0",
+    "ws": "^8.23.0",
     "zod": "^3.21.4"
   },
   "devDependencies": {
