@@ -23,10 +23,10 @@
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\""
   },
   "dependencies": {
-    "@hono/node-server": "^1.18.0",
+    "@hono/node-server": "^2.1.6",
     "@yyc3/skill-registry": "workspace:^",
     "eventemitter3": "^5.0.0",
-    "hono": "^4.13.9"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",

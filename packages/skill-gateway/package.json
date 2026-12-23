@@ -25,11 +25,11 @@
   "dependencies": {
     "@yyc3/mcp-runtime": "workspace:^",
     "@yyc3/skill-registry": "workspace:^",
-    "hono": "^4.13.9",
+    "hono": "^4.13.26",
     "zod": "^4.6.5"
   },
   "optionalDependencies": {
-    "@hono/node-server": "^1.18.0",
+    "@hono/node-server": "^2.1.6",
     "ioredis": "^5.4.1"
   },
   "devDependencies": {
