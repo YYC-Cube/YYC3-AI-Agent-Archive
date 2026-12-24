@@ -56,9 +56,34 @@ describe('Task V2: doctor 质量门禁', () => {
       expect(GATES.score.avgDropMax).toBe(2);
     });
 
-    test('baseline 指向 v2.5.0 固化基线，回落指向最近报告', () => {
-      expect(GATES.baseline).toBe('docs/skill-score/baseline-2.7.0.json');
+    test('baseline 指向最新固化基线，回落指向最近报告', () => {
+      expect(GATES.baseline).toBe('docs/skill-score/baseline-2.7.4.json');
       expect(GATES.baselineFallback).toBe('docs/skill-score/score-report.json');
+    });
+
+    test('score 门禁使用时间无关质量分：activity 归零不影响 qualityScore', () => {
+      const { qualityScoreOf, DEFAULT_WEIGHTS } = require('../lib/skills-scorer');
+      const dims = { metadata: 80, docs: 80, assets: 100, activity: 0, security: 100 };
+      // 权重和 0.85 → (80*.25 + 80*.2 + 100*.25 + 100*.15) / 0.85 = 89.4 → 89
+      expect(qualityScoreOf(dims, DEFAULT_WEIGHTS)).toBe(89);
+      // activity 有值时质量分不变（仅总分变）
+      expect(qualityScoreOf({ ...dims, activity: 100 }, DEFAULT_WEIGHTS)).toBe(89);
+    });
+
+    test('score 门禁在 quality* 字段存在时优先采用，缺失时回落旧口径', () => {
+      // 镜像 checkScore 的选取逻辑（不重跑全量评分）
+      const pick = (s) => ({
+        average: s.qualityAverage !== undefined ? s.qualityAverage : s.average,
+        byGrade: s.byQualityGrade || s.byGrade,
+      });
+      const s = {
+        average: 72,
+        byGrade: { A: 0, B: 286, C: 524, D: 21, E: 0 },
+        qualityAverage: 85,
+        byQualityGrade: { A: 228, B: 558, C: 45, D: 0, E: 0 },
+      };
+      expect(pick(s)).toEqual({ average: 85, byGrade: s.byQualityGrade });
+      expect(pick({ average: 80, byGrade: { A: 1, B: 1, C: 1, D: 0, E: 0 } }).average).toBe(80);
     });
   });
 
@@ -99,13 +124,17 @@ describe('Task V2: doctor 质量门禁', () => {
   });
 
   describe('基线报告存在性与结构', () => {
-    test('v2.5.0 固化基线入库且含 summary.byGrade', async () => {
+    test('v2.7.4 固化基线入库且含 summary.byGrade / qualityAverage', async () => {
       const raw = await fs.readFile(path.join(REPO_ROOT, GATES.baseline), 'utf-8');
       const data = JSON.parse(raw);
-      expect(data.version).toBe('2.7.0');
+      expect(data.version).toBe('2.7.4');
       expect(data.summary.total).toBeGreaterThan(800);
       expect(Object.keys(data.summary.byGrade)).toEqual(['A', 'B', 'C', 'D', 'E']);
       expect(data.summary.byGrade.E).toBe(0);
+      // 时间无关质量分（门禁口径）与质量等级分布
+      expect(data.summary.qualityAverage).toBeGreaterThanOrEqual(78);
+      expect(Object.keys(data.summary.byQualityGrade)).toEqual(['A', 'B', 'C', 'D', 'E']);
+      expect(data.summary.byQualityGrade.E).toBe(0);
     });
   });
 

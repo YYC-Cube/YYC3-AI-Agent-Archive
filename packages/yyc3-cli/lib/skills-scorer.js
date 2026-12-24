@@ -9,7 +9,8 @@
  *   4. 维护活跃度  15%  — git log 近 90 天提交数
  *   5. 安全扫描    15%  — 危险模式正则命中数（复用 skill-sandbox sanitizer 模式库）
  *
- * 输出: 单技能 0–100 分 + A–E 等级
+ * 输出: 单技能 0–100 分 + A–E 等级；另给出时间无关质量分 qualityScore（剔除 activity 维度归一化）
+ *        —— doctor score 门禁使用 qualityAverage / byQualityGrade 与基线比对。
  */
 const fs = require('fs').promises;
 const path = require('path');
@@ -37,6 +38,24 @@ function grade(score) {
   if (score >= 60) return 'C';
   if (score >= 40) return 'D';
   return 'E';
+}
+
+/**
+ * 时间无关质量分（0–100）：剔除 activity 维度后，按剩余权重归一化。
+ *
+ * 为什么需要它：activity 以「近 90 天 git 提交」计时，仓库静默期会整体衰减到 0
+ * （约 −15 分），与技能本身质量无关。doctor score 门禁以本分数与基线对比，
+ * 避免时间衰减造成「不回退」误报；总分（含 activity）仍用于报告展示与排序。
+ */
+function qualityScoreOf(dims, weights) {
+  const restWeight = Object.values(weights).reduce((s, w) => s + w, 0) - (weights.activity || 0);
+  if (restWeight <= 0) return 0;
+  let sum = 0;
+  for (const [k, w] of Object.entries(weights)) {
+    if (k === 'activity') continue;
+    sum += (dims[k] || 0) * w;
+  }
+  return Math.round(sum / restWeight);
 }
 
 /** 维护活跃度：近 90 天该技能目录的 git 提交数（上限 10 分封顶） */
@@ -215,7 +234,8 @@ async function scoreSkill(file, weights = DEFAULT_WEIGHTS) {
   const score = Math.round(
     Object.entries(weights).reduce((sum, [k, w]) => sum + dims[k] * w, 0)
   );
-  return { score, grade: grade(score), dims, file: path.relative(ROOT, file) };
+  const qualityScore = qualityScoreOf(dims, weights);
+  return { score, grade: grade(score), qualityScore, qualityGrade: grade(qualityScore), dims, file: path.relative(ROOT, file) };
 }
 
 /**
@@ -273,19 +293,36 @@ async function scoreAll(options = {}) {
     const score = Math.round(
       Object.entries(weights).reduce((sum, [k, w]) => sum + dims[k] * w, 0)
     );
-    results.push({ score, grade: grade(score), dims, file: path.relative(ROOT, file) });
+    const qualityScore = qualityScoreOf(dims, weights);
+    results.push({
+      score,
+      grade: grade(score),
+      qualityScore,
+      qualityGrade: grade(qualityScore),
+      dims,
+      file: path.relative(ROOT, file),
+    });
   }
 
   // 分布统计
   const byGrade = { A: 0, B: 0, C: 0, D: 0, E: 0 };
-  for (const r of results) byGrade[r.grade]++;
+  const byQualityGrade = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+  for (const r of results) {
+    byGrade[r.grade]++;
+    byQualityGrade[r.qualityGrade]++;
+  }
   const avg = results.length
     ? Math.round(results.reduce((s, r) => s + r.score, 0) / results.length)
+    : 0;
+  const qualityAvg = results.length
+    ? Math.round(results.reduce((s, r) => s + r.qualityScore, 0) / results.length)
     : 0;
   const summary = {
     total: results.length,
     average: avg,
     byGrade,
+    qualityAverage: qualityAvg,
+    byQualityGrade,
     generatedAt: new Date().toISOString(),
     weights,
   };
@@ -296,6 +333,7 @@ module.exports = {
   scoreSkill,
   scoreAll,
   grade,
+  qualityScoreOf,
   DEFAULT_WEIGHTS,
   METADATA_FIELDS,
   SECURITY_PATTERNS,

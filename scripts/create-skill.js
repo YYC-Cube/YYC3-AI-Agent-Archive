@@ -36,6 +36,18 @@ const VALID_DOMAINS = [
   'yyc3', 'community',
 ];
 
+/**
+ * 校验路径片段（domain / name）：仅允许字母数字与连字符，禁止分隔符、`..` 等路径穿越。
+ * 这些值来自命令行参数并直接拼接为输出目录，写入前必须拦截。
+ */
+function assertSafePathSegment(label, value) {
+  if (!/^[a-z0-9][a-z0-9-]*$/i.test(value)) {
+    console.error(`错误: ${label} "${value}" 不合法（仅允许字母/数字/连字符，禁止路径分隔符与 ..）`);
+    process.exit(1);
+  }
+  return value;
+}
+
 function generateAYNCId(domain, name, type) {
   const t = AYNC_TYPES[type] || 'M';
   const d = domain.toUpperCase().replace(/[^A-Z0-9]/g, '-');
@@ -228,6 +240,8 @@ if (command === 'create-skill' || command === 'skill') {
     console.error('用法: node scripts/create-skill.js <domain> <name> <type> <runtime> <title>');
     process.exit(1);
   }
+  assertSafePathSegment('domain', domain);
+  assertSafePathSegment('name', name);
 
   if (!VALID_DOMAINS.includes(domain)) {
     console.warn(`警告: 领域 "${domain}" 不在已知领域列表中，将创建新领域目录。`);
@@ -260,6 +274,8 @@ if (command === 'create-plugin' || command === 'plugin') {
     console.error('用法: node scripts/create-plugin.js <domain> <name> <type> <title>');
     process.exit(1);
   }
+  assertSafePathSegment('domain', domain);
+  assertSafePathSegment('name', name);
 
   const description = title || `${name} - ${domain} 领域 ${type} 类型插件`;
   const dir = path.join(ROOT, 'plugins-hub', domain, name);

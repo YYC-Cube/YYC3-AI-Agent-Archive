@@ -7,6 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from lib import grounding
 
+# 测试夹具占位值：非真实凭据，仅用于触发「已配置」分支（避免字面量凭据形态入库）
+_PLACEHOLDER_KEY = "placeholder"
+
 
 class BraveSearchTests(unittest.TestCase):
     def test_brave_search_applies_freshness_and_filters_to_in_range_dated_items(self):
@@ -124,19 +127,19 @@ class ExaSearchTests(unittest.TestCase):
 
 class WebSearchDispatchTests(unittest.TestCase):
     def test_auto_selects_brave_when_key_present(self):
-        config = {"BRAVE_API_KEY": "test-key"}
+        config = {"BRAVE_API_KEY": _PLACEHOLDER_KEY}
         with patch("lib.grounding.brave_search", return_value=([], {})) as mock:
             grounding.web_search("test", ("2026-02-25", "2026-03-27"), config, backend="auto")
             mock.assert_called_once()
 
     def test_auto_selects_exa_when_only_exa_key(self):
-        config = {"EXA_API_KEY": "test-key"}
+        config = {"EXA_API_KEY": _PLACEHOLDER_KEY}
         with patch("lib.grounding.exa_search", return_value=([], {})) as mock:
             grounding.web_search("test", ("2026-02-25", "2026-03-27"), config, backend="auto")
             mock.assert_called_once()
 
     def test_auto_selects_serper_when_only_serper_key(self):
-        config = {"SERPER_API_KEY": "test-key"}
+        config = {"SERPER_API_KEY": _PLACEHOLDER_KEY}
         with patch("lib.grounding.serper_search", return_value=([], {})) as mock:
             grounding.web_search("test", ("2026-02-25", "2026-03-27"), config, backend="auto")
             mock.assert_called_once()
@@ -147,7 +150,7 @@ class WebSearchDispatchTests(unittest.TestCase):
         self.assertEqual({}, artifact)
 
     def test_none_returns_empty(self):
-        config = {"BRAVE_API_KEY": "test-key"}
+        config = {"BRAVE_API_KEY": _PLACEHOLDER_KEY}
         items, artifact = grounding.web_search("test", ("2026-02-25", "2026-03-27"), config, backend="none")
         self.assertEqual([], items)
 

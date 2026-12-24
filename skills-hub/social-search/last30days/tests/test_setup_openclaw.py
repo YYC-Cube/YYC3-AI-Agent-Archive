@@ -12,6 +12,9 @@ import pytest
 SCRIPTS_DIR = Path(__file__).parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+# 测试夹具占位值：非真实凭据，仅用于验证凭据读取/流转逻辑（避免字面量凭据形态入库）
+_FIXTURE_VALUE = "placeholder"
+
 from lib import setup_wizard
 
 
@@ -53,8 +56,8 @@ class TestRunOpenclawSetup:
         """API keys in config are reported as present."""
         mock_which.return_value = None
         config = {
-            "XAI_API_KEY": "xai-abc123",
-            "BRAVE_API_KEY": "brav-xyz",
+            "XAI_API_KEY": _FIXTURE_VALUE,
+            "BRAVE_API_KEY": _FIXTURE_VALUE,
             "SCRAPECREATORS_API_KEY": "",  # empty = falsy
         }
 
@@ -187,21 +190,22 @@ class TestPollDeviceAuth:
         pending_resp.__exit__ = MagicMock(return_value=False)
 
         success_resp = MagicMock()
-        success_resp.read.return_value = json.dumps({"access_token": "gho_abc123"}).encode()
+        success_resp.read.return_value = json.dumps({"access_token": _FIXTURE_VALUE}).encode()
         success_resp.__enter__ = lambda s: s
         success_resp.__exit__ = MagicMock(return_value=False)
 
         mock_urlopen.side_effect = [pending_resp, success_resp]
 
         result = setup_wizard.poll_device_auth("dc-123", interval=1, timeout=300)
-        assert result == "gho_abc123"
+        assert result == _FIXTURE_VALUE
 
     @patch("lib.setup_wizard.time")
     @patch("lib.setup_wizard.urlopen")
     def test_timeout_returns_none(self, mock_urlopen, mock_time):
         """Returns None when timeout is exceeded."""
         # Simulate time passing beyond deadline
-        mock_time.time = MagicMock(side_effect=[0, 301])
+        # 调用序：deadline=time.time()+timeout → last_reminder=time.time() → while time.time()
+        mock_time.time = MagicMock(side_effect=[0, 0, 301])
         mock_time.sleep = MagicMock()
 
         result = setup_wizard.poll_device_auth("dc-123", interval=5, timeout=300)
@@ -211,7 +215,7 @@ class TestPollDeviceAuth:
     @patch("lib.setup_wizard.urlopen")
     def test_expired_token_returns_none(self, mock_urlopen, mock_time):
         """Returns None on expired_token error."""
-        mock_time.time = MagicMock(side_effect=[0, 0])
+        mock_time.time = MagicMock(side_effect=[0, 0, 0])
         mock_time.sleep = MagicMock()
 
         expired_resp = MagicMock()
@@ -230,7 +234,7 @@ class TestPollDeviceAuth:
         """HTTP 400 during polling continues (authorization pending)."""
         from urllib.error import HTTPError
 
-        mock_time.time = MagicMock(side_effect=[0, 0, 0])
+        mock_time.time = MagicMock(side_effect=[0, 0, 0, 0])
         mock_time.sleep = MagicMock()
 
         success_resp = MagicMock()
@@ -253,7 +257,7 @@ class TestFetchApiKey:
     @patch("lib.setup_wizard.urlopen")
     def test_success(self, mock_urlopen):
         """Returns api_key from profile response."""
-        resp_data = {"api_key": "sc-key-abc123", "username": "testuser"}
+        resp_data = {"api_key": _FIXTURE_VALUE, "username": "testuser"}
         mock_resp = MagicMock()
         mock_resp.read.return_value = json.dumps(resp_data).encode()
         mock_resp.__enter__ = lambda s: s
@@ -261,7 +265,7 @@ class TestFetchApiKey:
         mock_urlopen.return_value = mock_resp
 
         result = setup_wizard.fetch_api_key("gho_token")
-        assert result == "sc-key-abc123"
+        assert result == _FIXTURE_VALUE
 
     @patch("lib.setup_wizard.urlopen")
     def test_no_api_key_in_response(self, mock_urlopen):
@@ -299,12 +303,12 @@ class TestRunFullDeviceAuth:
         """Full flow succeeds: start -> poll -> fetch -> return api_key."""
         mock_start.return_value = ("dev123", "ABCD-1234", "https://example.com/device", 5)
         mock_poll.return_value = "access_tok"
-        mock_fetch.return_value = "sc_live_abc123"
+        mock_fetch.return_value = _FIXTURE_VALUE
 
         result = setup_wizard.run_full_device_auth(timeout=10)
 
         assert result["status"] == "success"
-        assert result["api_key"] == "sc_live_abc123"
+        assert result["api_key"] == _FIXTURE_VALUE
         assert result["user_code"] == "ABCD-1234"
         mock_browser.assert_called_once_with("https://example.com/device")
 
@@ -379,7 +383,7 @@ class TestAuthWithPat:
         """Valid PAT -> returns dict with api_key."""
         resp = MagicMock()
         resp.read.return_value = json.dumps({
-            "api_key": "sc_live_test123",
+            "api_key": _FIXTURE_VALUE,
             "github_username": "testuser",
             "credits_remaining": 100,
         }).encode()
@@ -390,7 +394,7 @@ class TestAuthWithPat:
         result = setup_wizard.auth_with_pat("gho_validtoken")
 
         assert result is not None
-        assert result["api_key"] == "sc_live_test123"
+        assert result["api_key"] == _FIXTURE_VALUE
         assert result["github_username"] == "testuser"
 
     @patch("lib.setup_wizard.urlopen")
@@ -499,7 +503,7 @@ class TestRunGithubAuth:
             returncode=0, stdout="gho_testtoken123\n",
         )
         mock_pat.return_value = {
-            "api_key": "sc_live_fromPAT",
+            "api_key": _FIXTURE_VALUE,
             "github_username": "testuser",
         }
 
@@ -507,7 +511,7 @@ class TestRunGithubAuth:
 
         assert result["status"] == "success"
         assert result["method"] == "pat"
-        assert result["api_key"] == "sc_live_fromPAT"
+        assert result["api_key"] == _FIXTURE_VALUE
 
     @patch("lib.setup_wizard.run_full_device_auth")
     @patch("lib.setup_wizard.auth_with_pat", return_value=None)
@@ -520,7 +524,7 @@ class TestRunGithubAuth:
         )
         mock_device.return_value = {
             "status": "success", "method": "device",
-            "api_key": "sc_live_fromDevice",
+            "api_key": _FIXTURE_VALUE,
         }
 
         result = setup_wizard.run_github_auth(timeout=10)
@@ -535,7 +539,7 @@ class TestRunGithubAuth:
         """gh not installed -> straight to device flow."""
         mock_device.return_value = {
             "status": "success", "method": "device",
-            "api_key": "sc_live_deviceOnly",
+            "api_key": _FIXTURE_VALUE,
         }
 
         result = setup_wizard.run_github_auth(timeout=10)
@@ -553,7 +557,7 @@ class TestRunGithubAuth:
         )
         mock_device.return_value = {
             "status": "success", "method": "device",
-            "api_key": "sc_live_fallback",
+            "api_key": _FIXTURE_VALUE,
         }
 
         result = setup_wizard.run_github_auth(timeout=10)

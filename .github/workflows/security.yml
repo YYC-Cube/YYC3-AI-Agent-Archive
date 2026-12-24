@@ -46,6 +46,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # 阻断式门禁：根 lockfile 已清零（0 开放 Dependabot 告警），高危及以上直接失败
       - name: Audit dependencies
         run: pnpm audit --audit-level=high
-        continue-on-error: true

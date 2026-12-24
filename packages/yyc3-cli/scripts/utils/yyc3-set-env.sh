@@ -48,7 +48,8 @@ fi
 
 # 监控配置
 export MONITORING_ENDPOINT="http://192.168.0.9:9090"
-export MONITORING_API_KEY="yyc3-monitoring-key-$(date +%s)"
+# 监控 API 密钥：优先沿用外部注入，否则随机生成（不落盘固定值）
+export MONITORING_API_KEY="${MONITORING_API_KEY:-$(openssl rand -hex 16 2>/dev/null || date +%s%N)}"
 export ALERT_WEBHOOK="http://192.168.0.9:9093"
 
 # 应用配置

@@ -154,8 +154,14 @@ async function exportMcp(options) {
   );
   // 逐 server 独立文件（io.github.yyc-cube/<slug> → slug.json）
   for (const s of servers) {
-    const slug = s.name.split('/')[1];
-    await fs.writeFile(path.join(outDir, `${slug}.json`), JSON.stringify(s, null, 2) + '\n');
+    const rawSlug = String(s.name).split('/')[1] || '';
+    // 文件名白名单：仅允许字母数字 . _ -，并剔除前导点，防止 frontmatter 中的 ../ 穿透输出目录
+    const slug = rawSlug.replace(/[^A-Za-z0-9._-]/g, '-').replace(/^\.+/, '') || '_';
+    const target = path.resolve(outDir, `${slug}.json`);
+    if (!target.startsWith(outDir + path.sep)) {
+      throw new Error(`[skills:export-mcp] unsafe output path: ${target}`);
+    }
+    await fs.writeFile(target, JSON.stringify(s, null, 2) + '\n');
   }
   console.log(`[skills:export-mcp] Scanned ${total} skills, exported ${servers.length} servers → ${path.relative(ROOT, outDir)}/`);
   return { total, exported: servers.length, outDir };

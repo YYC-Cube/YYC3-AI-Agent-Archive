@@ -1,0 +1,83 @@
+{
+  "version": "2.7.4",
+  "note": "v2.7.4 固化基线 — doctor score 门禁引用此文件（避免报告更新即门禁漂移）；仅在版本发布时更新",
+  "summary": {
+    "total": 831,
+    "average": 72,
+    "byGrade": {
+      "A": 0,
+      "B": 286,
+      "C": 524,
+      "D": 21,
+      "E": 0
+    },
+    "qualityAverage": 85,
+    "byQualityGrade": {
+      "A": 228,
+      "B": 558,
+      "C": 45,
+      "D": 0,
+      "E": 0
+    },
+    "generatedAt": "2026-12-24T09:15:22.050Z",
+    "weights": {
+      "metadata": 0.25,
+      "docs": 0.2,
+      "assets": 0.25,
+      "activity": 0.15,
+      "security": 0.15
+    }
+  },
+  "worst": [
+    {
+      "file": "skills-hub/community/tencent-campus-recruit/SKILL.md",
+      "score": 56,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/community/tencent-music-campus-recruit/SKILL.md",
+      "score": 56,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/community/fintech-engineer/SKILL.md",
+      "score": 57,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/dev-workflow/engineering-skills/skills/engineering/zoom-out/SKILL.md",
+      "score": 57,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/marketplace/anthropics-skills/template/SKILL.md",
+      "score": 57,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/community/capability-evolver/SKILL.md",
+      "score": 58,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/community/deep-research/research-add-fields/SKILL.md",
+      "score": 58,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/community/deep-research/research-add-items/SKILL.md",
+      "score": 58,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/community/openai-whisper/SKILL.md",
+      "score": 58,
+      "grade": "D"
+    },
+    {
+      "file": "skills-hub/community/smart-page/SKILL.md",
+      "score": 58,
+      "grade": "D"
+    }
+  ]
+}

@@ -181,3 +181,21 @@ jobs:
           fail-on-severity: high
           retry-on-snapshot-warnings: true
           comment-summary-in-pr: always
+
+  rust-check:
+    name: Rust 编译校验（browser-agent / agent-browser cli）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # ubuntu-latest 运行器自带 rustup/cargo；--locked 同时校验 Cargo.lock 与 Cargo.toml 一致
+      - name: Rust toolchain info
+        run: rustc --version && cargo --version
+
+      - name: cargo check — browser-agent
+        run: cargo check --locked --manifest-path tools-hub/browser-agent/Cargo.toml
+
+      - name: cargo check — agent-browser cli
+        run: cargo check --locked --manifest-path agents-hub/framework/agent-browser/cli/Cargo.toml

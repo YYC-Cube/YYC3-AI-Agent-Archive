@@ -94,6 +94,7 @@ import (
 
 var (
 	goroot                   string
+	goCmd                    string // 已校验的 go 命令路径（见 resolveExecutable）
 	compiler                 string
 	assembler                string
 	linker                   string
@@ -157,6 +158,24 @@ func usage() {
 	os.Exit(2)
 }
 
+// resolveExecutable 校验并解析通过 flag 传入的可执行文件路径（-go/-compile/-asm/-link
+// 以及 go tool -n 的输出），供 exec.Command 直接使用。
+// exec.Command 不经过 shell，但显式拒绝 shell 元字符、换行与路径穿越，
+// 防止参数注入与路径混淆带来的命令注入面。
+func resolveExecutable(flagName, value string) string {
+	if value == "" {
+		log.Fatalf("compilebench: %s: empty executable path", flagName)
+	}
+	if strings.ContainsAny(value, "|&;<>()$`\\\"'\n\r\t") || strings.Contains(value, "..") {
+		log.Fatalf("compilebench: %s: unsafe executable path %q", flagName, value)
+	}
+	resolved, err := exec.LookPath(value)
+	if err != nil {
+		log.Fatalf("compilebench: %s: %v", flagName, err)
+	}
+	return resolved
+}
+
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("compilebench: ")
@@ -165,6 +184,9 @@ func main() {
 	if flag.NArg() != 0 {
 		usage()
 	}
+	// 安全加固：验证并规范化 -go 可执行文件路径（见 resolveExecutable），
+	// 后续 exec.Command 均使用该已解析的绝对路径。
+	*flagGoCmd = resolveExecutable("-go", *flagGoCmd)
 
 	s, err := exec.Command(*flagGoCmd, "env", "GOROOT").CombinedOutput()
 	if err != nil {
@@ -181,10 +203,12 @@ func main() {
 			is6g = true
 		}
 	}
+	compiler = resolveExecutable("-compile", compiler)
 	assembler = *flagAssembler
 	if assembler == "" {
 		_, assembler = toolPath("asm")
 	}
+	assembler = resolveExecutable("-asm", assembler)
 	if err := checkCompilingRuntimeFlag(assembler); err != nil {
 		log.Fatalf("checkCompilingRuntimeFlag: %v", err)
 	}
@@ -192,6 +216,9 @@ func main() {
 	linker = *flagLinker
 	if linker == "" && !is6g { // TODO: Support 6l
 		_, linker = toolPath("link")
+	}
+	if linker != "" {
+		linker = resolveExecutable("-link", linker)
 	}
 
 	if is6g {
@@ -363,7 +390,7 @@ func (c compile) run(name string, count int) error {
 		symAbisFile = filepath.Join(pkg.Dir, "symabis")
 		asmIncFile = filepath.Join(pkg.Dir, "go_asm.h")
 		content := "\n"
-		if err := os.WriteFile(asmIncFile, []byte(content), 0666); err != nil {
+		if err := os.WriteFile(asmIncFile, []byte(content), 0644); err != nil {
 			return fmt.Errorf("os.WriteFile(%s) failed: %v", asmIncFile, err)
 		}
 		defer os.Remove(symAbisFile)
@@ -540,7 +567,7 @@ func runBuildCmd(name string, count int, dir, tool string, args []string) error 
 			if *flagCount != 1 {
 				outpath = fmt.Sprintf("%s_%d", outpath, count)
 			}
-			if err := os.WriteFile(outpath, out, 0666); err != nil {
+			if err := os.WriteFile(outpath, out, 0644); err != nil {
 				log.Print(err)
 			}
 		}
@@ -556,7 +583,7 @@ func runBuildCmd(name string, count int, dir, tool string, args []string) error 
 		if *flagCount != 1 {
 			outpath = fmt.Sprintf("%s_%d", outpath, count)
 		}
-		if err := os.WriteFile(outpath, out, 0666); err != nil {
+		if err := os.WriteFile(outpath, out, 0644); err != nil {
 			log.Print(err)
 		}
 		os.Remove(dir + "/_compilebench_.cpuprof")
