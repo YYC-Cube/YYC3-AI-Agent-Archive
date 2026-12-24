@@ -190,12 +190,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # ubuntu-latest 运行器自带 rustup/cargo；--locked 同时校验 Cargo.lock 与 Cargo.toml 一致
+      # ubuntu-latest 运行器自带 rustup/cargo；Cargo.lock 按仓库策略未入库（.gitignore），
+      # 故不使用 --locked：由 cargo 现场解析 Cargo.toml 依赖并做编译校验
       - name: Rust toolchain info
         run: rustc --version && cargo --version
 
       - name: cargo check — browser-agent
-        run: cargo check --locked --manifest-path tools-hub/browser-agent/Cargo.toml
+        run: cargo check --manifest-path tools-hub/browser-agent/Cargo.toml
 
       - name: cargo check — agent-browser cli
-        run: cargo check --locked --manifest-path agents-hub/framework/agent-browser/cli/Cargo.toml
+        run: cargo check --manifest-path agents-hub/framework/agent-browser/cli/Cargo.toml
