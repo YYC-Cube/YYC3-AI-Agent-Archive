@@ -2112,11 +2112,11 @@ services:
     environment:
       LDAP_ORGANISATION: "YC Development"
       LDAP_DOMAIN: "yc.local"
-      LDAP_ADMIN_PASSWORD: "admin_password"
-      LDAP_CONFIG_PASSWORD: "config_password"
+      LDAP_ADMIN_PASSWORD: "${LDAP_ADMIN_PASSWORD:?set LDAP_ADMIN_PASSWORD}"
+      LDAP_CONFIG_PASSWORD: "${LDAP_CONFIG_PASSWORD:?set LDAP_CONFIG_PASSWORD}"
       LDAP_READONLY_USER: "true"
       LDAP_READONLY_USER_USERNAME: "readonly"
-      LDAP_READONLY_USER_PASSWORD: "readonly_password"
+      LDAP_READONLY_USER_PASSWORD: "${LDAP_READONLY_USER_PASSWORD:?set LDAP_READONLY_USER_PASSWORD}"
     Volumes:
       - /Volume1/YYC/services/ldap/database:/var/lib/ldap
       - /Volume1/YYC/services/ldap/config:/etc/ldap/slapd.d

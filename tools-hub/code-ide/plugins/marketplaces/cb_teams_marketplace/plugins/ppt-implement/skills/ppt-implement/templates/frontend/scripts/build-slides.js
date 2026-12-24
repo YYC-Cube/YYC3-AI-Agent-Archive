@@ -10,7 +10,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { execSync } from 'child_process';
+import postcss from 'postcss';
+import tailwindcss from 'tailwindcss';
 import juice from 'juice';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -101,32 +102,23 @@ ${slideContents.map(s => s.content).join('\n')}
   const tempCssInput = path.join(tempDir, 'input.css');
   fs.writeFileSync(tempCssInput, mainCss);
 
-  // 创建临时 tailwind 配置
-  const tempTailwindConfig = path.join(tempDir, 'tailwind.config.js');
-  fs.writeFileSync(tempTailwindConfig, `
-export default {
-  content: ['${tempHtmlPath}'],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-}
-`);
-
-  // 运行 Tailwind CLI
-  const tempCssOutput = path.join(tempDir, 'output.css');
+  // 使用 Tailwind + PostCSS JS API 直接生成样式（不再经 shell/npx 子进程，消除命令拼接面）
+  let outputCss;
   try {
-    execSync(`npx tailwindcss -i "${tempCssInput}" -o "${tempCssOutput}" -c "${tempTailwindConfig}"`, {
-      cwd: rootDir,
-      stdio: 'pipe'
-    });
+    const tailwindConfig = {
+      content: [tempHtmlPath],
+      theme: {
+        extend: {},
+      },
+      plugins: [],
+    };
+    outputCss = postcss([tailwindcss(tailwindConfig)]).process(mainCss, {
+      from: tempCssInput,
+    }).css;
   } catch (error) {
     console.error('Tailwind CSS 处理失败:', error.message);
-    fs.writeFileSync(tempCssOutput, mainCss);
+    outputCss = mainCss;
   }
-
-  // 读取生成的 CSS
-  const outputCss = fs.readFileSync(tempCssOutput, 'utf-8');
 
   // 清理临时文件
   fs.rmSync(tempDir, { recursive: true, force: true });

@@ -19,11 +19,14 @@ const ROOT = path.resolve(__dirname, '../../..');
 // 门禁阈值（集中配置，便于演进）
 const GATES = {
   dedup: { genuineWarn: 3600, genuineFail: 4000 },
-  score: { avgDropMax: 2, minAvg: 78 }, // 均分下降 >2 或绝对值 <78 → fail
+  // 评分口径：时间无关质量分（四维归一化，剔除 activity）。activity 依赖「近 90 天 git 提交」，
+  // 仓库静默期必然衰减为 0（−15 分），会与固定基线产生与质量无关的「回退」误报。
+  // 均分（qualityAverage）下降 >2 或绝对值 <78 → fail
+  score: { avgDropMax: 2, minAvg: 78 },
   // 关联维度（v2.6.0 数据积累期）：孤立率 >25% 仅 WARN（信息性，不阻断）
   graph: { isolatedWarnRatio: 0.25 },
   // 固定基线优先（版本固化，报告更新不漂移）；缺失时回落最近报告
-  baseline: 'docs/skill-score/baseline-2.7.0.json',
+  baseline: 'docs/skill-score/baseline-2.7.4.json',
   baselineFallback: 'docs/skill-score/score-report.json',
 };
 
@@ -78,27 +81,35 @@ async function checkScore() {
     }
   }
 
+  // 门禁口径：时间无关质量分（quality*）；旧基线/旧评分输出缺该字段时回落旧口径（average/byGrade）
+  const curAvg = summary.qualityAverage !== undefined ? summary.qualityAverage : summary.average;
+  const curGrade = summary.byQualityGrade || summary.byGrade;
+  const baseAvg = baseline ? (baseline.qualityAverage !== undefined ? baseline.qualityAverage : baseline.average) : null;
+  const baseGrade = baseline ? (baseline.byQualityGrade || baseline.byGrade) : null;
+
   const failures = [];
-  if (summary.average < GATES.score.minAvg) {
-    failures.push(`均分 ${summary.average} < 最低线 ${GATES.score.minAvg}`);
+  if (curAvg < GATES.score.minAvg) {
+    failures.push(`质量均分 ${curAvg} < 最低线 ${GATES.score.minAvg}`);
   }
-  if (baseline && baseline.average - summary.average > GATES.score.avgDropMax) {
-    failures.push(`均分较基线 ${baseline.average} 下降 ${baseline.average - summary.average} 分（> ${GATES.score.avgDropMax}）`);
+  if (baseline && baseAvg - curAvg > GATES.score.avgDropMax) {
+    failures.push(`质量均分较基线 ${baseAvg} 下降 ${baseAvg - curAvg} 分（> ${GATES.score.avgDropMax}）`);
   }
-  if (summary.byGrade.E > 0) {
-    failures.push(`E 级技能 ${summary.byGrade.E} 个（基线为 0，不允许新增）`);
+  if (curGrade.E > 0) {
+    failures.push(`E 级技能 ${curGrade.E} 个（基线为 0，不允许新增）`);
   }
-  if (baseline && summary.byGrade.D > baseline.byGrade.D) {
-    failures.push(`D 级 ${summary.byGrade.D} 个较基线 ${baseline.byGrade.D} 增长`);
+  if (baseGrade && curGrade.D > baseGrade.D) {
+    failures.push(`D 级 ${curGrade.D} 个较基线 ${baseGrade.D} 增长`);
   }
 
   return {
     gate: failures.length === 0,
     failures,
-    average: summary.average,
-    baselineAverage: baseline ? baseline.average : null,
+    average: curAvg,
+    baselineAverage: baseAvg,
     baselineSource,
-    byGrade: summary.byGrade,
+    byGrade: curGrade,
+    totalAverage: summary.average,
+    totalByGrade: summary.byGrade,
     total: summary.total,
     // 评分明细（负向测试与漂移排查用）
     worst: results.sort((a, b) => a.score - b.score).slice(0, 5).map((r) => ({ file: r.file, score: r.score, grade: r.grade })),
@@ -184,8 +195,11 @@ function writeJobSummary(checks, failed) {
     lines.push(`| ${c.name} | ${st} | ${(c.durationMs / 1000).toFixed(1)}s |`);
   }
   if (sr.average !== undefined) {
-    lines.push('', `**评分**: 均分 **${sr.average}**（基线 ${sr.baselineAverage ?? '—'} @ ${sr.baselineSource ? path.basename(sr.baselineSource) : '无'}）`, '');
-    lines.push(`等级分布: ${Object.entries(sr.byGrade || {}).map(([g, n]) => `${g}:${n}`).join(' / ')}`);
+    lines.push('', `**质量分（时间无关）**: 均分 **${sr.average}**（基线 ${sr.baselineAverage ?? '—'} @ ${sr.baselineSource ? path.basename(sr.baselineSource) : '无'}）`, '');
+    lines.push(`质量等级分布: ${Object.entries(sr.byGrade || {}).map(([g, n]) => `${g}:${n}`).join(' / ')}`);
+    if (sr.totalAverage !== undefined) {
+      lines.push(`总分（含活跃度，仅报告）: 均分 ${sr.totalAverage} · 分布 ${Object.entries(sr.totalByGrade || {}).map(([g, n]) => `${g}:${n}`).join(' / ')}`);
+    }
   }
   if (sr.failures && sr.failures.length) {
     lines.push('', '**阻断明细**:', ...(sr.failures.map((f) => `- ${f}`)));

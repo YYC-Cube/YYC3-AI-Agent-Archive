@@ -26,6 +26,12 @@ function renderMarkdown(summary, results, lowTop = 20) {
   lines.push(
     `| 等级分布 | A:${summary.byGrade.A} B:${summary.byGrade.B} C:${summary.byGrade.C} D:${summary.byGrade.D} E:${summary.byGrade.E} |`
   );
+  if (summary.qualityAverage !== undefined && summary.byQualityGrade) {
+    lines.push(`| 质量平均分（时间无关，doctor 门禁口径） | ${summary.qualityAverage} |`);
+    lines.push(
+      `| 质量等级分布 | A:${summary.byQualityGrade.A} B:${summary.byQualityGrade.B} C:${summary.byQualityGrade.C} D:${summary.byQualityGrade.D} E:${summary.byQualityGrade.E} |`
+    );
+  }
   lines.push('');
   lines.push('## 权重配置');
   lines.push('');
