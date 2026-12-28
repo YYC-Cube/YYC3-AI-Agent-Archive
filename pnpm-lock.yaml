@@ -44,8 +44,8 @@ importers:
   packages/agent-runtime:
     dependencies:
       '@hono/node-server':
-        specifier: ^2.1.13
-        version: 2.1.13(hono@4.13.28)
+        specifier: ^2.2.0
+        version: 2.2.0(hono@4.13.28)
       '@yyc3/store':
         specifier: workspace:^
         version: link:../store
@@ -103,8 +103,8 @@ importers:
   packages/mcp-runtime:
     dependencies:
       '@hono/node-server':
-        specifier: ^2.1.13
-        version: 2.1.13(hono@4.13.28)
+        specifier: ^2.2.0
+        version: 2.2.0(hono@4.13.28)
       '@yyc3/skill-registry':
         specifier: workspace:^
         version: link:../skill-registry
@@ -240,8 +240,8 @@ importers:
         version: 4.6.7
     optionalDependencies:
       '@hono/node-server':
-        specifier: ^2.1.13
-        version: 2.1.13(hono@4.13.28)
+        specifier: ^2.2.0
+        version: 2.2.0(hono@4.13.28)
       ioredis:
         specifier: ^5.11.1
         version: 5.11.1
@@ -903,9 +903,9 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@hono/node-server@2.1.13':
-    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
-    engines: {node: '>=20'}
+  '@hono/node-server@2.2.0':
+    resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
+    engines: {node: '>=22.12.0'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
@@ -4705,7 +4705,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@hono/node-server@2.1.13(hono@4.13.28)':
+  '@hono/node-server@2.2.0(hono@4.13.28)':
     dependencies:
       hono: 4.13.28
 
